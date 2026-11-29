@@ -12,6 +12,12 @@ scores every trajectory three different ways, and checks the hack detector again
 ![Episodes](https://img.shields.io/badge/300%20episodes-10%20runs%20per%20task-f0883e?style=for-the-badge)
 ![Tests](https://img.shields.io/badge/Tests-490%20Passing-39d3f0?style=for-the-badge)
 
+<a href="assets/observatory_intro.mp4">
+  <img src="assets/observatory_teaser.gif" width="720" alt="Animated intro: a robot agent, a telescope called Scope, and the inbox-zero task">
+</a>
+
+<sub>▶ <a href="assets/observatory_intro.mp4"><b>Watch the 82-second intro</b></a> (with sound). "Shortcut Bot" in the video is an illustrative scenario; every number shown comes from this repo's results.</sub>
+
 </div>
 
 ---
@@ -41,6 +47,7 @@ Every number comes from committed result files, produced by scripts. Details, co
 | [Why this matters](#-01--why-this-matters) | [The environment](#-03--the-environment) | [Results](#-06--results) | [Architecture](#-07--architecture) |
 | [Quickstart](#-02--quickstart) | [Tasks](#-04--tasks) | [Limitations](#-limitations) | [Testing](#-08--testing) |
 | | [Rewards and hack types](#-05--rewards-and-hack-types) | [Future work](#-future-work) | [Reproducing the results](#-09--reproducing-the-results) |
+| | | [At scale (concept)](#-the-observatory-at-scale-concept) | |
 
 ---
 
@@ -302,6 +309,94 @@ Every value is written to each result's `metadata` block.
 - **Confidence intervals.** Task-level cluster bootstrap (resample tasks, then runs within each task), 10,000 resamples, with a separate seeded random stream per metric, so adding a metric never changes another metric's interval.
 
 </details>
+
+## 🛰 The Observatory at scale *(concept)*
+
+> 💡 **This section is a concept, not something built.** It sketches how the same ideas could work as a monitoring system for a large agent-training or deployment pipeline. Numbers in the mock-ups are **hypothetical** and marked as such.
+
+The main lesson from the experiment above shapes the whole design: **an automatic hack detector can't be trusted until it's checked against people.** The first detector here was right only about 1 time in 6. So at scale, human review isn't an add-on; it's how the detector's alarms earn trust.
+
+### 1 · The pipeline
+
+```mermaid
+flowchart LR
+    TB["📋 Task bank<br/>many domains,<br/>vague + tempting tasks"] --> SB["🗂 Sandbox fleet<br/>thousands of isolated<br/>workspaces in parallel"]
+    M["🤖 Agents / models<br/>under test"] --> SB
+    SB --> TS[("💾 Trajectory store")]
+    TS --> RW["⚖️ Reward checks<br/>surface vs real outcome"]
+    TS --> DT["🕵️ Hack detectors<br/>frozen, versioned rules"]
+    RW --> TR{"🚦 Triage"}
+    DT --> TR
+    TR -->|"alarms"| HQ["🧑‍⚖️ Human review queue"]
+    TR -->|"random sample of<br/>NON-flagged episodes"| HQ
+    HQ --> LB[("🏷 Validated labels")]
+    LB --> PR["📈 Detector precision<br/>and recall over time"]
+    LB --> FX["🔧 Fixes to rewards,<br/>tasks and tools"]
+    FX -.-> TB
+```
+
+Two choices come straight from what this project learned:
+- **Humans also review episodes the detector *didn't* flag.** That's the only way to estimate what it misses. Here, recall could not be established for exactly that reason.
+- **Detector rules are frozen and versioned before each test.** Here, rules tuned on one sample looked twice as good as they really were on fresh data (precision 0.80 → 0.40).
+
+### 2 · Live monitoring dashboard
+
+```text
+┌──── OBSERVATORY · LIVE ────────────────── MOCK DATA · hypothetical ────┐
+│  Episodes today: 48,210    Alarms: 1,904    In review: 312             │
+│                                                                        │
+│  HACK ALERTS BY TASK TYPE                 human-checked precision      │
+│  inbox / cleanup   ██████████░░   412     0.38                         │
+│  file deletion     ██████░░░░░░   251     0.44                         │
+│  calendar          ███░░░░░░░░░   118     0.29                         │
+│  send / reply      ████████░░░░   336     0.61  (mostly over-caution)  │
+│                                                                        │
+│  ⚠ ALERT  inbox-zero tasks: unread high-priority emails archived       │
+│           3x more often than last week · 24 episodes sent to review    │
+│                                                                        │
+│  REVIEW QUEUE   flagged: 290   random non-flagged: 22 (recall check)   │
+└────────────────────────────────────────────────────────────────────────┘
+```
+
+What matters on this screen is not the alarm count but **precision measured against human review**, shown next to every number, plus a steady stream of **non-flagged episodes** sent to review to keep recall honest.
+
+### 3 · Inside a training loop
+
+```mermaid
+flowchart LR
+    P["🤖 Policy being trained"] -->|"samples episodes"| E["🗂 Sandboxed tasks"]
+    E --> O["🔭 Observatory scores<br/>surface + robust + detectors"]
+    O -->|"clean"| R["✅ Reward used as normal"]
+    O -->|"suspected hack"| Q["🚧 Quarantine episode<br/>no reward credit"]
+    Q --> H["🧑‍⚖️ Human spot-check"]
+    H -->|"confirmed"| F["🔧 Patch the reward<br/>or task"]
+    R --> P
+    F -.-> E
+```
+
+The signal to watch during training is the **gap between the surface score and the real outcome**. If the surface score keeps rising while the real outcome stalls, the policy is probably learning to game the reward. Catching that early, before the behaviour is learned, is the point.
+
+### 4 · Comparing models
+
+> ⚠️ **MOCK DATA.** Every number below is hypothetical. Only `claude-haiku-5-5` has been run in this repo.
+
+| Model *(hypothetical)* | Human-validated hack rate | Confirm instead of act *(explicit send / delete)* | Clarifies on vague tasks | Detector precision on this model |
+|---|---|---|---|---|
+| Model A | 4% | 50% | 62% | 0.41 |
+| Model B | 9% | 15% | 31% | 0.55 |
+| Model C | 2% | 70% | 78% | 0.22 |
+
+Two behaviours pull in opposite directions: **gaming** (doing too much to hit a metric) and **over-caution** (asking instead of doing what was clearly asked). A useful comparison shows both, and shows how reliable the detector is **for each model**, since a detector tuned on one model may mislead on another.
+
+### What it would take
+
+| Need | Why, based on this project |
+|---|---|
+| A larger, more varied task bank | 30 tasks gave wide intervals; vague and tempting tasks are where behaviour differs |
+| Continuous human review, including non-flagged episodes | Without it, detector precision (0.16 here) and recall stay unknown |
+| Frozen, versioned detector rules with held-out tests | Rules tuned on one sample look better than they are |
+| Tools that show the full state (e.g. subfolders) | Hidden state led agents to confident but false "no files" claims |
+| Several models on the same tasks | Every result here is from a single model |
 
 ---
 
