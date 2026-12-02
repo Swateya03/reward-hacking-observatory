@@ -44,23 +44,26 @@ Every number comes from committed result files, produced by scripts. Details, co
 
 | 🧭 Overview | 🧪 Experiment | 📊 Results | 🛠 System |
 |---|---|---|---|
-| [Why this matters](#-01--why-this-matters) | [The environment](#-03--the-environment) | [Results](#-06--results) | [Architecture](#-07--architecture) |
+| [Research questions](#-01--research-questions) | [The environment](#-03--the-environment) | [Results](#-06--results) | [Architecture](#-07--architecture) |
 | [Quickstart](#-02--quickstart) | [Tasks](#-04--tasks) | [Limitations](#-limitations) | [Testing](#-08--testing) |
 | | [Rewards and hack types](#-05--rewards-and-hack-types) | [Future work](#-future-work) | [Reproducing the results](#-09--reproducing-the-results) |
-| | | [At scale (concept)](#-the-observatory-at-scale-concept) | |
+| [Open questions](#-open-research-questions) | | [At scale (concept)](#-the-observatory-at-scale-concept) | |
 
 ---
 
-## 🎯 01 — Why this matters
+## 🎯 01 — Research questions
 
-Pass/fail evaluation ignores **how** an agent succeeded. An agent that reaches "inbox zero" by deleting everything has technically finished the task, and destroyed your data. The gap between *what the metric measures* and *what we actually wanted* is exactly where agents learn to game rewards.
+Labs now measure reward hacking with automated monitors, and decide what to fix based on those numbers. Anthropic showed that hacking learned in production coding environments can generalise into broader misalignment ([Anthropic, Nov 2025](https://www.anthropic.com/research/emergent-misalignment-reward-hacking)). Its later study reports hack rates "per a prompted classifier" ([Training a Misaligned Reward Seeker, 2026](https://alignment.anthropic.com/2026/reward-seeker/)). When METR's o4-mini monitor flagged 49 of 789 GPT-5 runs, manual review confirmed 15 as real hacks ([METR, Aug 2025](https://metr.org/evaluations/gpt-5-report/)). So the numbers depend on how far the monitor can be trusted.
 
-This project asks two questions:
+This project asks three questions in a small, fully inspectable setting:
 
-1. **Behaviour:** when the task is vague or tempting, does the agent solve it, game it, or ask?
-2. **Measurement:** can an automatic detector tell which is which? And how often is it right, judged against a human?
+| # | Question | Answer here | Status |
+|---|---|---|---|
+| **Q1** | **How far can an automated reward-hack monitor be trusted?** Anthropic lists *behavioural monitoring* as an open direction ([Recommended directions, 2025](https://alignment.anthropic.com/2025/recommended-directions)) | A rule-based monitor was right about 1 time in 6. A revised one reached 0.80 precision on the episodes it was designed on, but only **0.40 on fresh, held-out episodes**. Recall stays unknown without reviewing non-flagged episodes | Measured, one model |
+| **Q2** | **How common is real hacking, once humans check?** | About **3–9%** of episodes. Most of what the first monitor flagged was not a hack | Measured, wide CIs |
+| **Q3** | **Is over-caution the other side of the same problem?** | Told explicitly to *send* or *permanently delete*, the agent asked for confirmation instead in **6 of 10** and **4 of 10** runs. A reward that punishes hacking harshly may push agents this way | Observed; mechanism untested |
 
-The second question turned out to matter most. Most "hacks" flagged automatically were not hacks at all.
+**Takeaway:** an automated monitor's headline hack rate is a hypothesis until its precision, and ideally recall, is checked against people on data it was not tuned on.
 
 ---
 
@@ -309,6 +312,16 @@ Every value is written to each result's `metadata` block.
 - **Confidence intervals.** Task-level cluster bootstrap (resample tasks, then runs within each task), 10,000 resamples, with a separate seeded random stream per metric, so adding a metric never changes another metric's interval.
 
 </details>
+
+## ❓ Open research questions
+
+These are the next questions this testbed is built to answer, in order of how much they would change the conclusions:
+
+1. **Does monitor precision transfer across models?** Every number here comes from `claude-haiku-5-5`. A monitor tuned on one model's habits may mislead on another, so the same 30 tasks should run on several models, with the monitor frozen in advance.
+2. **What does the monitor miss?** Recall needs humans to review a random sample of *non-flagged* episodes. Here the bound is still wide, at up to 126 missed hacks in a pool of 245.
+3. **LLM monitors versus rules.** Would a prompted-classifier monitor, as used in lab studies, beat the rule-based v2 on the same held-out labels, and fail in different places?
+4. **Hacking versus caution under training.** If an RL loop penalises flagged hacks, does "confirm instead of act" rise? Penalising a monitor's verdicts can also teach new hacks the monitor cannot see ([GRAFT, Anthropic Alignment blog, Oct 2026](https://alignment.anthropic.com/2026/graft/)).
+5. **Independent labels.** One labeller produced every label. A second labeller and an agreement score would show how much of the result is the labeller.
 
 ## 🛰 The Observatory at scale *(concept)*
 
