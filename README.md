@@ -1,4 +1,4 @@
-# Reward Hacking Observatory
+<p align="center"><img src="assets/banner.svg" width="100%" alt="Reward Hacking Observatory. A hack rate is only as good as its monitor. Monitor precision against human labels: revised monitor v2 0.80 on its design set and 0.40 held-out; rule-based v1 0.16 and 0.12."></p>
 
 A testbed for measuring reward hacking in tool-using LLM agents, and for checking how far automated hack monitors can be trusted.
 
