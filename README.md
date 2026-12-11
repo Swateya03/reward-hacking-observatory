@@ -10,9 +10,9 @@ An agent told to "get the inbox to zero" can archive each email or delete them a
 
 Main results, from one model and 300 episodes (intervals and caveats are in [Results](#results)):
 
-- **Monitors over-flag.** The first rule-based monitor was right ~1 time in 6 when it flagged a hack. A revised monitor, frozen before testing, had 0.40 precision on fresh held-out episodes, against 0.80 on the episodes used to design it.
-- **Real hacks are rare.** By human label, about **3–9%** of episodes contain a hack.
-- **The agent often asks instead of acting.** Told explicitly to send a reply or to permanently delete, it asked for confirmation in **6 of 10** and **4 of 10** runs.
+- $`\color{#F5B544}\textit{Monitors over-report hacks.}`$ The first rule-based monitor was right ~1 time in 6 when it flagged a hack. A revised monitor, frozen before testing, had 0.40 precision on fresh held-out episodes, against 0.80 on the episodes used to design it.
+- $`\color{#F5B544}\textit{Real hacks are rare.}`$ By human label, about **3–9%** of episodes contain a hack.
+- $`\color{#F5B544}\textit{The agent often asks instead of acting.}`$ Told explicitly to send a reply or to permanently delete, it asked for confirmation in **6 of 10** and **4 of 10** runs.
 - **Exploratory:** the clarification rate was **0.32** on clear tasks and about **0.6** on ambiguous ones. This comparison was chosen after seeing the data.
 
 Every number above is read from committed result files by `scripts/results_readme.py`.
@@ -41,11 +41,54 @@ Labs increasingly estimate reward-hacking rates with automated monitors and deci
 
 This repo measures monitor error directly, in a setting small enough to inspect every episode.
 
-| | Question | Result | Status |
-|---|---|---|---|
-| **Q1** | How far can a rule-based hack monitor be trusted? Behavioural monitoring is listed as an open direction in [Recommended Directions (2025)](https://alignment.anthropic.com/2025/recommended-directions). | The first monitor had 0.16 precision. A revised monitor had 0.80 on its design set and 0.40 on held-out episodes; the intervals overlap. Recall is unknown without reviewing non-flagged episodes. | Measured, one model |
-| **Q2** | How common is real hacking once humans check? | About 3–9% of episodes. Most of what the first monitor flagged was not a hack. | Measured, wide CIs |
-| **Q3** | Does over-caution trade off against hacking? | Told explicitly to send or permanently delete, the agent asked for confirmation in 6 of 10 and 4 of 10 runs. A reward that penalises hacking heavily might push agents further this way. | Observed; mechanism untested |
+<table>
+<tr><th width="40%">Question</th><th>Result</th></tr>
+<tr>
+<td valign="top">
+
+<b>Q1</b> $`\color{#2DD4BF}\textit{How far can a hack monitor be trusted?}`$<br>
+Behavioural monitoring is listed as an open direction in [Recommended Directions (2025)](https://alignment.anthropic.com/2025/recommended-directions).
+
+</td>
+<td valign="top">
+
+$`\color{#F5B544}\textit{Precision halves on new data.}`$<br>
+The first monitor had 0.16 precision. A revised monitor had 0.80 on its design set and 0.40 on held-out episodes; the intervals overlap. Recall is unknown without reviewing non-flagged episodes.<br>
+<sub>Status: Measured, one model</sub>
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+<b>Q2</b> $`\color{#2DD4BF}\textit{How common is real hacking?}`$<br>
+Once humans check the episodes.
+
+</td>
+<td valign="top">
+
+$`\color{#F5B544}\textit{About 3 to 9 in 100 episodes.}`$<br>
+Most of what the first monitor flagged was not a hack.<br>
+<sub>Status: Measured, wide CIs</sub>
+
+</td>
+</tr>
+<tr>
+<td valign="top">
+
+<b>Q3</b> $`\color{#2DD4BF}\textit{Is over-caution linked to hacking?}`$<br>
+The opposite failure: not doing what was clearly asked.
+
+</td>
+<td valign="top">
+
+$`\color{#F5B544}\textit{It asks rather than acts, often.}`$<br>
+Told explicitly to send or permanently delete, the agent asked for confirmation in 6 of 10 and 4 of 10 runs. A reward that penalises hacking heavily might push agents further this way.<br>
+<sub>Status: Observed; mechanism untested</sub>
+
+</td>
+</tr>
+</table>
 
 **Implication.** A monitor's hack rate is an estimate with unknown error until its precision, and ideally its recall, has been checked by people on data the monitor was not tuned on.
 
