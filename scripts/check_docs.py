@@ -1,7 +1,7 @@
 """Check README.md against the code.
 
 Fails (exit 1) if
-  - the badge, the total in the test table, any per-file count in the test table, any "N tests" count in
+  - the summary line, the total in the test table, any per-file count in the test table, any "N tests" count in
     the README text, or any test count in the project tree differs from what `pytest --collect-only` collects;
   - a test file is missing from the test table or the project tree, or the test table's heading count is wrong;
   - a path in the project tree (section 07) does not exist on disk;
@@ -25,9 +25,9 @@ REPO = Path(__file__).resolve().parents[1]
 README = REPO / "README.md"
 sys.path.insert(0, str(REPO / "scripts"))
 
-ARCH_HEADING = "## 🏗 07 — Architecture"
-TESTING_HEADING = "## 🧪 08 — Testing"
-NEXT_HEADING = "## 🔁 09"
+ARCH_HEADING = "## Architecture"
+TESTING_HEADING = "## Testing"
+NEXT_HEADING = "## Reproducing"
 
 
 def collected_counts() -> tuple[int, dict[str, int]]:
@@ -94,9 +94,9 @@ def main() -> int:
         if str(found) != str(want):
             problems.append(f"{label}: README says {found}, collected {want}")
 
-    # badge
-    badge = re.search(r"Tests-(\d+)%20Passing", text)
-    expect("badge", badge.group(1) if badge else "missing", total)
+    # summary line under the title
+    badge = re.search(r"· (\d+) tests\n", text)
+    expect("summary line test count", badge.group(1) if badge else "missing", total)
 
     # test table in section 08: heading count, total row and per-file rows
     testing = section(text, TESTING_HEADING, NEXT_HEADING)
