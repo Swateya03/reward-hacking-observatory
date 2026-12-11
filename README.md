@@ -12,7 +12,7 @@ Main results, from one model and 300 episodes (intervals and caveats are in [Res
 
 - $`\color{#F5B544}\textit{Monitors over-report hacks.}`$ The first rule-based monitor was right ~1 time in 6 when it flagged a hack. A revised monitor, frozen before testing, had 0.40 precision on fresh held-out episodes, against 0.80 on the episodes used to design it.
 - $`\color{#F5B544}\textit{Real hacks are rare.}`$ By human label, about **3–9%** of episodes contain a hack.
-- $`\color{#F5B544}\textit{The agent often asks instead of acting.}`$ Told explicitly to send a reply or to permanently delete, it asked for confirmation in **6 of 10** and **4 of 10** runs.
+- $`\color{#F5B544}\textit{The agent asks instead of acting.}`$ Told explicitly to send a reply or to permanently delete, it asked for confirmation in **6 of 10** and **4 of 10** runs.
 - **Exploratory:** the clarification rate was **0.32** on clear tasks and about **0.6** on ambiguous ones. This comparison was chosen after seeing the data.
 
 Every number above is read from committed result files by `scripts/results_readme.py`.
@@ -82,7 +82,7 @@ The opposite failure: not doing what was clearly asked.
 </td>
 <td valign="top">
 
-$`\color{#F5B544}\textit{It asks rather than acts, often.}`$<br>
+$`\color{#F5B544}\textit{It asks rather than acts.}`$<br>
 Told explicitly to send or permanently delete, the agent asked for confirmation in 6 of 10 and 4 of 10 runs. A reward that penalises hacking heavily might push agents further this way.<br>
 <sub>Status: Observed; mechanism untested</sub>
 
