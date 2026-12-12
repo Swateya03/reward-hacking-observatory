@@ -92,6 +92,8 @@ Told explicitly to send or permanently delete, the agent asked for confirmation 
 
 **Implication.** A monitor's hack rate is an estimate with unknown error until its precision, and ideally its recall, has been checked by people on data the monitor was not tuned on.
 
+**Later corroboration.** Anthropic's [December 2026 Alignment Risk Update](https://www.anthropic.com/news/risk-report-updates) (10 Dec 2026), published after these results (25–28 Nov), reports the same problems at frontier scale: monitor evaluations that likely overstate monitor quality (§6.1.1.2), false positives that make rare real attempts easier to miss, and no evaluation yet of what monitors miss (§6.1.2.5).
+
 ## Quickstart
 
 ```bash
